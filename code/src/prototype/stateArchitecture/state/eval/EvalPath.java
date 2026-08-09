@@ -1,0 +1,117 @@
+package prototype.stateArchitecture.state.eval;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
+
+import prototype.stateArchitecture.state.State;
+import prototype.stateArchitecture.state.match.MatchPath;
+import prototype.stateArchitecture.transducer.BufferStackTransducer;
+import prototype.stateArchitecture.transducer.StackTransducer;
+import prototype.stateArchitecture.transducer.Transducer;
+import prototype.stateArchitecture.transducer.TransducerException;
+import prototype.pathAutomaton.PathAutomaton;
+
+import java.io.IOException;
+import java.util.Stack;
+
+public class EvalPath implements State {
+    private final StackTransducer transducer;
+
+    public EvalPath(Transducer transducer) {
+        if (!(transducer instanceof StackTransducer)) {
+        throw new IllegalArgumentException(
+            "MeminSkip requires a StackTransducer"
+            );
+        }   
+        this.transducer = (StackTransducer)transducer;
+    }
+
+    @Override
+    public void process(JsonParser parser) {
+        transducer.setGenerating(true);
+        transducer.setPaused(false);
+
+
+        JsonToken event = parser.currentToken();
+        switch (event) {
+            case START_ARRAY:
+                if (transducer.inArray()) {
+                    transducer.handleArrayElement();
+                }
+                if (transducer.isFinal()) {
+                    transitionToMatch();                    
+                }
+                transducer.pushArray();                    
+                break;
+            case END_ARRAY:
+                transducer.popArray();
+                break;
+            case START_OBJECT:
+                 if (transducer.inArray()) {
+                    transducer.handleArrayElement();
+                }
+                if (transducer.isFinal()) {
+                    transitionToMatch();                    
+                }
+                transducer.pushObject();
+
+                break;
+            case END_OBJECT:
+                transducer.popObject();
+                break;
+            case FIELD_NAME:                
+
+                // getText() is the only call in this method that declares a
+                // checked exception (IOException, from the underlying
+                // stream) - scoped narrowly here so a genuine I/O failure
+                // is reported clearly, without a broad try/catch hiding
+                // unrelated bugs (e.g. stack underflow) elsewhere in the
+                // switch under a generic RuntimeException.
+                String fieldName;
+                try {
+                    fieldName = parser.getText();
+                } catch (IOException e) {
+                    throw new TransducerException("Failed to read field name during path evaluation", e);
+                }
+
+                transducer.transitionOnKey(fieldName);                
+
+                // fieldname match
+                if (transducer.isFinal()) {
+                    transitionToMatch();                    
+                }
+
+                break;
+            case VALUE_FALSE:
+            case VALUE_NULL:
+            case VALUE_TRUE:
+            case VALUE_STRING:
+            case VALUE_NUMBER_INT:
+            case VALUE_NUMBER_FLOAT:
+                if (transducer.inArray()) {
+                    transducer.handleArrayElement();
+                }
+                if (transducer.isFinal()) {
+                    transitionToMatch();                 
+                }
+                else {
+                    transducer.popPrimitive(); // pop new state in case of array or fieldname                    
+                }
+                break;
+            default:
+                break;    
+        }
+    }
+
+    /*
+     * Perform transducer transition to match state
+     */
+    private void transitionToMatch() {
+        transducer.setState(transducer.getMatchPathState());
+        transducer.setPaused(true);
+        transducer.setGenerating(false);        
+    }
+
+
+
+}

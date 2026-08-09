@@ -1,0 +1,16 @@
+Copyright (c) 2026 Jana Kosticova
+
+All rights reserved.
+
+This software and its source code are provided for viewing and evaluation
+purposes only. No permission is granted to copy, modify, distribute,
+sublicense, or otherwise use this software, in whole or in part, without
+prior written permission from the copyright holder.
+
+Third-party software
+--------------------
+This project includes portions of code from https://github.com/mivga2/JSON-Stream-Transformer,
+Copyright (c) 2026 Michelle Gavlák
+
+Those portions are licensed under the MIT License.
+The MIT License text is reproduced in THIRD-PARTY-LICENSES/MIT.txt.
