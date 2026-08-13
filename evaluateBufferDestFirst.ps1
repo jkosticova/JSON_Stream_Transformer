@@ -30,7 +30,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 Write-Host "Running: baseline with $input"
 
 
-    java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch `
+    java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:G1HeapRegionSize=8m `
             -cp "target\classes;out\production\code;target\dependency\*" `
             measurement.Main `
             "measurements\inputs\basic\$input.json"
@@ -40,7 +40,7 @@ foreach ($spec in $specs) {
     
     Write-Host "Running: $spec with $input"    
 
-    java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:TLABSize=2k -XX:-ResizeTLAB `
+    java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:G1HeapRegionSize=8m `
         -cp "out\production\code;target\dependency\*;target\classes" `
         measurement.Main `
         "measurements\specifications\bufferDestFirst\$spec.json" `
