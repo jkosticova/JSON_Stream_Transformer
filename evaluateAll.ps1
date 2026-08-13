@@ -41,7 +41,7 @@ foreach ($input in $inputFiles) {
 
     Write-Host "Running: baseline with $input"
     
-    java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch `
+    java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:G1HeapRegionSize=8m `
             -cp "target\classes;out\production\code;target\dependency\*" `
             measurement.Main `
             "measurements\inputs\basic\$input.json"
@@ -50,7 +50,7 @@ foreach ($input in $inputFiles) {
 
         Write-Host "Running: $spec with $input"
         
-        java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch `
+        java -Xms2g -Xmx2g -XX:+UseG1GC -XX:+AlwaysPreTouch -XX:G1HeapRegionSize=8m `
             -cp "target\classes;out\production\code;target\dependency\*" `
             measurement.Main `
             "measurements\specifications\basic\$spec.json" `
