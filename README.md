@@ -22,7 +22,7 @@ It includes a prototype transformation engine, a measurement harness, JSON schem
     - `measurement/` - performance measurement harness using com.sun.management.ThreadMXBean for counting total heap allocations
   - `test/` - JUnit tests for transformation correctness
 - `measurements/`
-  - `specification/` - sample transformation specifications
+  - `specifications/` - sample transformation specifications
   - `inputs/` - sample JSON input files
 - `evaluateAll.ps1` - PowerShell script to run full evaluation workload
 - `evaluateBufferSrcFirst.ps1` - PowerShell script for evaluation of copy/move src-first scenario
